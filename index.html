@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1b2a" />
+    <meta name="description" content="月ごとの勤怠・給与・交通費を端末内に保存できる個人用の勤怠管理アプリ" />
+    <title>勤怠ノート | 個人用勤怠管理</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header app-chrome">
+        <a class="brand-lockup" href="#attendanceScreen" aria-label="勤怠入力へ戻る">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>
+            <span class="eyebrow">PERSONAL WORK LOG</span>
+            <strong class="brand-name">勤怠ノート</strong>
+          </span>
+        </a>
+
+        <div class="header-actions">
+          <span class="save-status" id="saveStatus" role="status" aria-live="polite">
+            <span class="save-dot" aria-hidden="true"></span>
+            <span class="save-label">読み込み中</span>
+          </span>
+          <button class="text-button" type="button" data-screen="settings">
+            <span aria-hidden="true">⚙</span>
+            設定
+          </button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <section class="month-toolbar app-chrome" aria-labelledby="monthHeading">
+          <div class="month-heading">
+            <span class="section-kicker">MONTHLY LEDGER</span>
+            <h1 id="monthHeading">2026年9月</h1>
+            <p id="monthDescription">入力内容はこの端末に自動保存されます。</p>
+          </div>
+
+          <div class="month-controls" aria-label="対象月の切り替え">
+            <button class="round-button" type="button" id="previousMonthButton" aria-label="前の月">‹</button>
+            <label class="month-input-wrap">
+              <span>対象月</span>
+              <input id="monthInput" type="month" inputmode="numeric" aria-label="対象月" />
+            </label>
+            <button class="round-button" type="button" id="nextMonthButton" aria-label="次の月">›</button>
+            <button class="today-button" type="button" id="todayMonthButton">今月</button>
+          </div>
+        </section>
+
+        <nav class="tab-nav app-chrome" aria-label="画面切り替え" role="tablist">
+          <button class="tab-button is-active" type="button" role="tab" aria-selected="true" aria-controls="attendanceScreen" id="attendanceTab" data-screen="attendance">
+            <span aria-hidden="true">▤</span>
+            勤怠入力
+          </button>
+          <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="settingsScreen" id="settingsTab" data-screen="settings">
+            <span aria-hidden="true">◌</span>
+            設定・データ
+          </button>
+        </nav>
+
+        <section class="screen is-visible" id="attendanceScreen" role="tabpanel" aria-labelledby="attendanceTab">
+          <section class="summary-grid" aria-label="月次集計">
+            <article class="summary-card">
+              <div class="summary-icon icon-blue" aria-hidden="true">日</div>
+              <div>
+                <span class="summary-label">出勤日数</span>
+                <strong class="summary-value" id="workdaySummary">0日</strong>
+                <span class="summary-note">打刻がそろった日</span>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon icon-slate" aria-hidden="true">時</div>
+              <div>
+                <span class="summary-label">総勤務時間</span>
+                <strong class="summary-value" id="minutesSummary">0時間00分</strong>
+                <span class="summary-note">休憩を差し引いた実働</span>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon icon-indigo" aria-hidden="true">￥</div>
+              <div>
+                <span class="summary-label">給与</span>
+                <strong class="summary-value" id="salarySummary">¥0</strong>
+                <span class="summary-note" id="salarySummaryNote">時給で計算</span>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon icon-teal" aria-hidden="true">交</div>
+              <div>
+                <span class="summary-label">交通費</span>
+                <strong class="summary-value" id="transportSummary">¥0</strong>
+                <span class="summary-note" id="transportSummaryNote">日ごと＋月額</span>
+              </div>
+            </article>
+            <article class="summary-card summary-total">
+              <div class="summary-icon icon-white" aria-hidden="true">合</div>
+              <div>
+                <span class="summary-label">支給合計</span>
+                <strong class="summary-value" id="totalSummary">¥0</strong>
+                <span class="summary-note">給与＋交通費</span>
+              </div>
+            </article>
+          </section>
+
+          <section class="action-strip app-chrome" aria-label="出力操作">
+            <div>
+              <span class="section-kicker">OUTPUT</span>
+              <strong>月末の勤怠表を保存</strong>
+            </div>
+            <div class="action-buttons">
+              <button class="secondary-button" type="button" id="csvButton"><span aria-hidden="true">⇩</span> CSV出力</button>
+              <button class="primary-button" type="button" id="printButton"><span aria-hidden="true">⎙</span> 印刷</button>
+            </div>
+          </section>
+
+          <section class="attendance-panel app-chrome" aria-labelledby="attendanceHeading">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">DAILY ENTRIES</span>
+                <h2 id="attendanceHeading">カレンダーから入力</h2>
+              </div>
+              <p class="panel-hint"><span class="required-mark" aria-hidden="true">●</span> 日付を選んで勤怠を入力します</p>
+            </div>
+            <div class="calendar-wrap" aria-label="月間カレンダー">
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span class="sunday">日</span>
+                <span>月</span>
+                <span>火</span>
+                <span>水</span>
+                <span>木</span>
+                <span>金</span>
+                <span class="saturday">土</span>
+              </div>
+              <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="勤怠カレンダー"></div>
+            </div>
+            <div class="selected-day-heading">
+              <div>
+                <span class="section-kicker">SELECTED DAY</span>
+                <h3 id="selectedDayHeading">日付を選択してください</h3>
+                <p id="selectedDaySubheading">カレンダーの日付をタップすると入力欄が表示されます。</p>
+              </div>
+            </div>
+            <div class="entry-list" id="entryList" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="screen" id="settingsScreen" role="tabpanel" aria-labelledby="settingsTab" hidden>
+          <div class="settings-layout">
+            <section class="settings-card app-chrome" aria-labelledby="settingsHeading">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-kicker">PAY SETTINGS</span>
+                  <h2 id="settingsHeading">給与・交通費の設定</h2>
+                </div>
+                <span class="settings-month-label" id="settingsMonthLabel">2026年9月に適用</span>
+              </div>
+
+              <form id="settingsForm">
+                <div class="form-grid name-field">
+                  <label class="field-label" for="workerName">
+                    <span>氏名</span>
+                    <input type="text" id="workerName" maxlength="80" autocomplete="name" placeholder="例）山田 太郎" />
+                  </label>
+                </div>
+
+                <fieldset class="form-fieldset">
+                  <legend>給与の計算方法</legend>
+                  <div class="pay-mode-grid">
+                    <label class="pay-mode-option">
+                      <input type="radio" name="payMode" value="hourly" checked />
+                      <span class="pay-mode-copy"><strong>時給</strong><small>実働時間 × 時給</small></span>
+                      <span class="check-mark" aria-hidden="true">✓</span>
+                    </label>
+                    <label class="pay-mode-option">
+                      <input type="radio" name="payMode" value="daily" />
+                      <span class="pay-mode-copy"><strong>日給</strong><small>出勤日数 × 日給</small></span>
+                      <span class="check-mark" aria-hidden="true">✓</span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="form-grid two-columns">
+                  <label class="field-label">
+                    <span>時給 <em>円</em></span>
+                    <input type="number" id="hourlyWage" min="0" step="1" inputmode="numeric" placeholder="例）1300" />
+                  </label>
+                  <label class="field-label">
+                    <span>日給 <em>円</em></span>
+                    <input type="number" id="dailyWage" min="0" step="1" inputmode="numeric" placeholder="例）10000" />
+                  </label>
+                </div>
+
+                <div class="form-grid two-columns">
+                  <label class="field-label">
+                    <span>1日あたりの交通費 <em>円</em></span>
+                    <input type="number" id="dailyTransport" min="0" step="1" inputmode="numeric" placeholder="例）500" />
+                  </label>
+                  <label class="field-label">
+                    <span>1ヶ月あたりの交通費 <em>円</em></span>
+                    <input type="number" id="monthlyTransport" min="0" step="1" inputmode="numeric" placeholder="例）0" />
+                  </label>
+                </div>
+
+                <div class="settings-form-footer">
+                  <p>この月の給与計算に適用します。新しい月にはこの設定が引き継がれます。</p>
+                  <button class="primary-button" type="submit"><span aria-hidden="true">✓</span> 設定を保存</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="data-card app-chrome" aria-labelledby="dataHeading">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-kicker">DATA SAFETY</span>
+                  <h2 id="dataHeading">データのバックアップ</h2>
+                </div>
+                <span class="data-lock" aria-hidden="true">▣</span>
+              </div>
+              <p class="data-description">勤怠データはブラウザ内に保存されています。機種変更やブラウザの削除に備えて、定期的に書き出してください。</p>
+              <div class="backup-actions">
+                <button class="secondary-button" type="button" id="exportBackupButton"><span aria-hidden="true">⇩</span> バックアップを書き出す</button>
+                <button class="secondary-button" type="button" id="importBackupButton"><span aria-hidden="true">⇧</span> バックアップを読み込む</button>
+                <input id="backupFileInput" type="file" accept="application/json,.json" hidden />
+              </div>
+              <p class="tiny-note">バックアップには全月の勤怠・設定が含まれます。読み込み時は現在のデータを置き換えます。</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="print-area" id="printArea" aria-hidden="true">
+          <div class="print-header">
+            <div>
+              <span class="section-kicker">PERSONAL WORK LOG</span>
+              <h1 id="printTitle">勤怠ノート — 2026年9月</h1>
+              <p class="print-worker-name" id="printWorkerName" hidden></p>
+            </div>
+            <div class="print-meta">
+              <span>出力日</span>
+              <strong id="printDate">—</strong>
+            </div>
+          </div>
+          <div class="print-summary-grid" id="printSummary"></div>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>曜日</th>
+                <th>出勤</th>
+                <th>退勤</th>
+                <th>休憩</th>
+                <th>実働</th>
+                <th>交通費</th>
+              </tr>
+            </thead>
+            <tbody id="printRows"></tbody>
+          </table>
+          <p class="print-footer">勤怠ノート（端末内保存）</p>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
