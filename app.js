@@ -364,6 +364,9 @@
             </label>
           </div>
         </div>
+        <div class="entry-actions">
+          <button class="now-button" type="button" data-action="delete-entry" data-date="${dateKey}" aria-label="${escapeHtml(formatDateLabel(dateKey))}の入力を削除">この日の入力を削除</button>
+        </div>
         <div class="day-result">
           <div>
             <span class="actual-time">実働 <strong>${actualText}</strong></span>
@@ -595,6 +598,25 @@
     if (!actionTarget) return;
     const dateKey = actionTarget.dataset.date;
     if (!dateKey) return;
+
+    if (actionTarget.dataset.action === "delete-entry") {
+      if (!isDateKeyForMonth(dateKey, state.currentMonth)) return;
+      const record = getMonthRecord();
+      if (!record.entries[dateKey]) {
+        showToast("この日には入力がありません");
+        return;
+      }
+      if (!window.confirm(`${formatDateLabel(dateKey)}の出勤・退勤・休憩・交通費を削除しますか？`)) return;
+      delete record.entries[dateKey];
+      saveState();
+      renderCalendar();
+      renderEntries();
+      renderSummary();
+      renderPrint();
+      els.entryList.querySelector('[data-action="delete-entry"]')?.focus();
+      showToast(`${formatDateLabel(dateKey)}の入力を削除しました`);
+      return;
+    }
 
     if (actionTarget.dataset.action === "set-break") {
       updateEntry(dateKey, "breakMinutes", actionTarget.dataset.minutes);
