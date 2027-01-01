@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "attendance-note-v1";
   const APP_VERSION = 1;
-  const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+  const WEEKDAYS = ["��", "��", "��", "��", "��", "��", "�y"];
   const QUICK_BREAKS = [0, 30, 45];
   const DEFAULT_SETTINGS = {
     payMode: "hourly",
@@ -155,9 +155,9 @@
     try {
       state.version = APP_VERSION;
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setSaveStatus("保存済み");
+      setSaveStatus("�ۑ��ς�");
     } catch (error) {
-      setSaveStatus("保存できません", "error");
+      setSaveStatus("�ۑ��ł��܂���", "error");
     }
   }
 
@@ -280,25 +280,25 @@
   }
 
   function formatCurrency(value) {
-    return `¥${Math.round(value || 0).toLocaleString("ja-JP")}`;
+    return `\${Math.round(value || 0).toLocaleString("ja-JP")}`;
   }
 
   function formatDuration(minutes, compact = false) {
-    if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "—";
+    if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "?";
     const safeMinutes = Math.max(0, Math.round(minutes));
     const hours = Math.floor(safeMinutes / 60);
     const rest = safeMinutes % 60;
-    return compact ? `${hours}h ${pad(rest)}m` : `${hours}時間${pad(rest)}分`;
+    return compact ? `${hours}h ${pad(rest)}m` : `${hours}����${pad(rest)}��`;
   }
 
   function formatMonthTitle(monthKey) {
     const { year, month } = getMonthParts(monthKey);
-    return `${year}年${month}月`;
+    return `${year}�N${month}��`;
   }
 
   function formatDateLabel(dateKey) {
     const date = getDateFromKey(dateKey);
-    return `${date.getMonth() + 1}月${date.getDate()}日`;
+    return `${date.getMonth() + 1}��${date.getDate()}��`;
   }
 
   function formatOutputDate() {
@@ -320,14 +320,14 @@
     const entry = getEntry(dateKey);
     const result = calculateEntry(entry);
     const isQuickBreak = QUICK_BREAKS.includes(entry.breakMinutes);
-    const actualText = result ? formatDuration(result.actualMinutes) : "—";
+    const actualText = result ? formatDuration(result.actualMinutes) : "?";
     let message = "";
     if (result && result.breakTooLong) {
-      message = "休憩が勤務時間を超えています";
+      message = "�x�e���Ζ����Ԃ𒴂��Ă��܂�";
     } else if (entry.start && !entry.end) {
-      message = "退勤を入力すると計算します";
+      message = "�ދ΂���͂���ƌv�Z���܂�";
     } else if (!entry.start && entry.end) {
-      message = "出勤を入力してください";
+      message = "�o�΂���͂��Ă�������";
     }
 
     return `
@@ -336,43 +336,46 @@
           <span class="day-number">${date.getDate()}</span>
           <div>
             <strong>${escapeHtml(formatDateLabel(dateKey))}</strong>
-            <span>${WEEKDAYS[date.getDay()]}曜日</span>
+            <span>${WEEKDAYS[date.getDay()]}�j��</span>
           </div>
         </div>
         <div class="time-control">
-          <label for="start-${dateKey}">出勤時刻</label>
+          <label for="start-${dateKey}">�o�Ύ���</label>
           <div class="input-with-button">
-            <input class="time-input" id="start-${dateKey}" data-field="start" data-date="${dateKey}" type="time" value="${escapeHtml(entry.start)}" autocomplete="off" aria-label="${escapeHtml(formatDateLabel(dateKey))}の出勤時刻" />
-            <button class="now-button" type="button" data-action="now" data-target="start" data-date="${dateKey}">今</button>
+            <input class="time-input" id="start-${dateKey}" data-field="start" data-date="${dateKey}" type="time" value="${escapeHtml(entry.start)}" autocomplete="off" aria-label="${escapeHtml(formatDateLabel(dateKey))}�̏o�Ύ���" />
+            <button class="now-button" type="button" data-action="now" data-target="start" data-date="${dateKey}">��</button>
           </div>
         </div>
         <div class="time-control">
-          <label for="end-${dateKey}">退勤時刻</label>
+          <label for="end-${dateKey}">�ދΎ���</label>
           <div class="input-with-button">
-            <input class="time-input" id="end-${dateKey}" data-field="end" data-date="${dateKey}" type="time" value="${escapeHtml(entry.end)}" autocomplete="off" aria-label="${escapeHtml(formatDateLabel(dateKey))}の退勤時刻" />
-            <button class="now-button" type="button" data-action="now" data-target="end" data-date="${dateKey}">今</button>
+            <input class="time-input" id="end-${dateKey}" data-field="end" data-date="${dateKey}" type="time" value="${escapeHtml(entry.end)}" autocomplete="off" aria-label="${escapeHtml(formatDateLabel(dateKey))}�̑ދΎ���" />
+            <button class="now-button" type="button" data-action="now" data-target="end" data-date="${dateKey}">��</button>
           </div>
         </div>
         <div class="break-control">
-          <label>休憩時間</label>
-          <div class="break-options" role="group" aria-label="${escapeHtml(formatDateLabel(dateKey))}の休憩時間">
-            ${QUICK_BREAKS.map((minutes) => `<button class="break-chip${entry.breakMinutes === minutes ? " is-active" : ""}" type="button" data-action="set-break" data-minutes="${minutes}" data-date="${dateKey}" aria-pressed="${entry.breakMinutes === minutes}">${minutes}分</button>`).join("")}
+          <label>�x�e����</label>
+          <div class="break-options" role="group" aria-label="${escapeHtml(formatDateLabel(dateKey))}�̋x�e����">
+            ${QUICK_BREAKS.map((minutes) => `<button class="break-chip${entry.breakMinutes === minutes ? " is-active" : ""}" type="button" data-action="set-break" data-minutes="${minutes}" data-date="${dateKey}" aria-pressed="${entry.breakMinutes === minutes}">${minutes}��</button>`).join("")}
             <label class="custom-break" for="break-${dateKey}">
-              <span>任意</span>
-              <input class="number-input" id="break-${dateKey}" data-field="breakMinutes" data-date="${dateKey}" type="number" min="0" max="1440" step="5" inputmode="numeric" value="${isQuickBreak || entry.breakMinutes === 0 ? "" : entry.breakMinutes}" placeholder="分" aria-label="任意の休憩時間（分）" />
-              <span>分</span>
+              <span>�C��</span>
+              <input class="number-input" id="break-${dateKey}" data-field="breakMinutes" data-date="${dateKey}" type="number" min="0" max="1440" step="5" inputmode="numeric" value="${isQuickBreak || entry.breakMinutes === 0 ? "" : entry.breakMinutes}" placeholder="��" aria-label="�C�ӂ̋x�e���ԁi���j" />
+              <span>��</span>
             </label>
           </div>
         </div>
+        <div class="entry-actions">
+          <button class="now-button" type="button" data-action="delete-entry" data-date="${dateKey}" aria-label="${escapeHtml(formatDateLabel(dateKey))}�̓��͂��폜">���̓��̓��͂��폜</button>
+        </div>
         <div class="day-result">
           <div>
-            <span class="actual-time">実働 <strong>${actualText}</strong></span>
+            <span class="actual-time">���� <strong>${actualText}</strong></span>
             <span class="entry-message">${escapeHtml(message)}</span>
           </div>
           <label class="transport-toggle">
-            <input type="checkbox" data-field="transport" data-date="${dateKey}"${entry.transport === true ? " checked" : ""} aria-label="${escapeHtml(formatDateLabel(dateKey))}の交通費あり" />
+            <input type="checkbox" data-field="transport" data-date="${dateKey}"${entry.transport === true ? " checked" : ""} aria-label="${escapeHtml(formatDateLabel(dateKey))}�̌�ʔ��" />
             <span class="transport-switch" aria-hidden="true"></span>
-            <span class="transport-copy">交通費あり</span>
+            <span class="transport-copy">��ʔ��</span>
           </label>
         </div>
       </article>
@@ -387,14 +390,14 @@
     const isToday = getMonthKey(today) === state.currentMonth && today.getDate() === date.getDate();
     const isSelected = dateKey === selectedDate;
     const hasPartialInput = Boolean(entry.start || entry.end);
-    const status = result ? formatDuration(result.actualMinutes, true) : (hasPartialInput ? "入力中" : "");
+    const status = result ? formatDuration(result.actualMinutes, true) : (hasPartialInput ? "���͒�" : "");
     const statusClass = result ? "is-complete" : (hasPartialInput ? "is-partial" : "is-empty");
-    const label = `${formatDateLabel(dateKey)}（${WEEKDAYS[date.getDay()]}曜日）${result ? `、実働${formatDuration(result.actualMinutes)}` : hasPartialInput ? "、入力途中" : "、未入力"}`;
+    const label = `${formatDateLabel(dateKey)}�i${WEEKDAYS[date.getDay()]}�j���j${result ? `�A����${formatDuration(result.actualMinutes)}` : hasPartialInput ? "�A���͓r��" : "�A������"}`;
     return `
       <button class="calendar-day${isSelected ? " is-selected" : ""}${isToday ? " is-today" : ""}${date.getDay() === 0 ? " is-sunday" : ""}${date.getDay() === 6 ? " is-saturday" : ""}" type="button" role="gridcell" aria-selected="${isSelected}" aria-label="${escapeHtml(label)}" data-calendar-date="${dateKey}">
         <span class="calendar-day-number">${date.getDate()}</span>
         <span class="calendar-day-status ${statusClass}"><span class="calendar-status-dot" aria-hidden="true"></span>${escapeHtml(status)}</span>
-        ${result && entry.transport === true ? '<span class="calendar-transport" aria-label="交通費あり">交</span>' : ""}
+        ${result && entry.transport === true ? '<span class="calendar-transport" aria-label="��ʔ��">��</span>' : ""}
       </button>
     `;
   }
@@ -416,10 +419,10 @@
     if (!selectedDate || !isDateKeyForMonth(selectedDate, state.currentMonth)) selectedDate = getInitialSelectedDate(state.currentMonth);
     const date = getDateFromKey(selectedDate);
     const result = calculateEntry(getEntry(selectedDate));
-    els.selectedDayHeading.textContent = `${formatDateLabel(selectedDate)}（${WEEKDAYS[date.getDay()]}曜日）`;
+    els.selectedDayHeading.textContent = `${formatDateLabel(selectedDate)}�i${WEEKDAYS[date.getDay()]}�j���j`;
     els.selectedDaySubheading.textContent = result
-      ? `実働 ${formatDuration(result.actualMinutes)}。入力内容は自動保存されます。`
-      : "出勤・退勤・休憩・交通費を入力できます。";
+      ? `���� ${formatDuration(result.actualMinutes)}�B���͓��e�͎����ۑ�����܂��B`
+      : "�o�΁E�ދ΁E�x�e�E��ʔ����͂ł��܂��B";
     els.entryList.innerHTML = entryCardTemplate(selectedDate);
   }
 
@@ -431,11 +434,11 @@
     card.classList.toggle("is-complete", Boolean(result));
     const actual = card.querySelector(".actual-time strong");
     const message = card.querySelector(".entry-message");
-    if (actual) actual.textContent = result ? formatDuration(result.actualMinutes) : "—";
+    if (actual) actual.textContent = result ? formatDuration(result.actualMinutes) : "?";
     if (message) {
-      if (result && result.breakTooLong) message.textContent = "休憩が勤務時間を超えています";
-      else if (entry.start && !entry.end) message.textContent = "退勤を入力すると計算します";
-      else if (!entry.start && entry.end) message.textContent = "出勤を入力してください";
+      if (result && result.breakTooLong) message.textContent = "�x�e���Ζ����Ԃ𒴂��Ă��܂�";
+      else if (entry.start && !entry.end) message.textContent = "�ދ΂���͂���ƌv�Z���܂�";
+      else if (!entry.start && entry.end) message.textContent = "�o�΂���͂��Ă�������";
       else message.textContent = "";
     }
     card.querySelectorAll(".break-chip").forEach((chip) => {
@@ -450,17 +453,17 @@
 
   function renderSummary() {
     const summary = calculateMonth();
-    els.workdaySummary.textContent = `${summary.workdays}日`;
+    els.workdaySummary.textContent = `${summary.workdays}��`;
     els.minutesSummary.textContent = formatDuration(summary.totalMinutes);
     els.salarySummary.textContent = formatCurrency(summary.salary);
     els.transportSummary.textContent = formatCurrency(summary.transport);
     els.totalSummary.textContent = formatCurrency(summary.total);
-    els.salarySummaryNote.textContent = summary.settings.payMode === "daily" ? `日給 ${formatCurrency(summary.settings.dailyWage)} × ${summary.workdays}日` : `時給 ${formatCurrency(summary.settings.hourlyWage)} × 実働`;
-    els.transportSummaryNote.textContent = `日額 ${formatCurrency(summary.settings.dailyTransport)} × ${summary.transportDays}日 ＋ 月額`;
+    els.salarySummaryNote.textContent = summary.settings.payMode === "daily" ? `���� ${formatCurrency(summary.settings.dailyWage)} �~ ${summary.workdays}��` : `���� ${formatCurrency(summary.settings.hourlyWage)} �~ ����`;
+    els.transportSummaryNote.textContent = `���z ${formatCurrency(summary.settings.dailyTransport)} �~ ${summary.transportDays}�� �{ ���z`;
     els.monthHeading.textContent = formatMonthTitle(state.currentMonth);
     els.monthDescription.textContent = summary.workdays > 0
-      ? `${summary.workdays}日分を入力済み。内容はこの端末に自動保存されます。`
-      : "入力内容はこの端末に自動保存されます。";
+      ? `${summary.workdays}��������͍ς݁B���e�͂��̒[���Ɏ����ۑ�����܂��B`
+      : "���͓��e�͂��̒[���Ɏ����ۑ�����܂��B";
   }
 
   function renderSettings() {
@@ -474,22 +477,22 @@
     els.dailyWage.value = settings.dailyWage || "";
     els.dailyTransport.value = settings.dailyTransport || "";
     els.monthlyTransport.value = settings.monthlyTransport || "";
-    els.settingsMonthLabel.textContent = `${formatMonthTitle(state.currentMonth)}に適用`;
+    els.settingsMonthLabel.textContent = `${formatMonthTitle(state.currentMonth)}�ɓK�p`;
   }
 
   function renderPrint() {
     const summary = calculateMonth();
-    els.printTitle.textContent = `勤怠ノート — ${formatMonthTitle(state.currentMonth)}`;
+    els.printTitle.textContent = `�ΑӃm�[�g ? ${formatMonthTitle(state.currentMonth)}`;
     const workerName = normalizeName(state.profile?.name);
-    els.printWorkerName.textContent = workerName ? `氏名：${workerName}` : "";
+    els.printWorkerName.textContent = workerName ? `�����F${workerName}` : "";
     els.printWorkerName.hidden = !workerName;
     els.printDate.textContent = formatOutputDate();
     els.printSummary.innerHTML = [
-      ["出勤日数", `${summary.workdays}日`],
-      ["総勤務時間", formatDuration(summary.totalMinutes)],
-      ["給与", formatCurrency(summary.salary)],
-      ["交通費", formatCurrency(summary.transport)],
-      ["支給合計", formatCurrency(summary.total)],
+      ["�o�Γ���", `${summary.workdays}��`],
+      ["���Ζ�����", formatDuration(summary.totalMinutes)],
+      ["���^", formatCurrency(summary.salary)],
+      ["��ʔ�", formatCurrency(summary.transport)],
+      ["�x�����v", formatCurrency(summary.total)],
     ].map(([label, value]) => `<div class="print-summary-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
 
     const rows = [];
@@ -502,11 +505,11 @@
         <tr>
           <td>${escapeHtml(formatDateLabel(dateKey))}</td>
           <td>${WEEKDAYS[date.getDay()]}</td>
-          <td>${escapeHtml(entry.start || "—")}</td>
-          <td>${escapeHtml(entry.end || "—")}</td>
-          <td>${entry.breakMinutes}分</td>
-          <td>${escapeHtml(result ? formatDuration(result.actualMinutes) : "—")}</td>
-          <td>${result ? (entry.transport === true ? "あり" : "なし") : "—"}</td>
+          <td>${escapeHtml(entry.start || "?")}</td>
+          <td>${escapeHtml(entry.end || "?")}</td>
+          <td>${entry.breakMinutes}��</td>
+          <td>${escapeHtml(result ? formatDuration(result.actualMinutes) : "?")}</td>
+          <td>${result ? (entry.transport === true ? "����" : "�Ȃ�") : "?"}</td>
         </tr>
       `);
     }
@@ -571,7 +574,7 @@
     if (!dateKey || !field) return;
     const value = field === "transport" ? target.checked : target.value;
     updateEntry(dateKey, field, value);
-    setSaveStatus("保存中", "saving");
+    setSaveStatus("�ۑ���", "saving");
     saveState();
     refreshEntryCard(dateKey);
     renderCalendar();
@@ -596,6 +599,25 @@
     const dateKey = actionTarget.dataset.date;
     if (!dateKey) return;
 
+    if (actionTarget.dataset.action === "delete-entry") {
+      if (!isDateKeyForMonth(dateKey, state.currentMonth)) return;
+      const record = getMonthRecord();
+      if (!record.entries[dateKey]) {
+        showToast("���̓��ɂ͓��͂�����܂���");
+        return;
+      }
+      if (!window.confirm(`${formatDateLabel(dateKey)}�̏o�΁E�ދ΁E�x�e�E��ʔ���폜���܂����H`)) return;
+      delete record.entries[dateKey];
+      saveState();
+      renderCalendar();
+      renderEntries();
+      renderSummary();
+      renderPrint();
+      els.entryList.querySelector('[data-action="delete-entry"]')?.focus();
+      showToast(`${formatDateLabel(dateKey)}�̓��͂��폜���܂���`);
+      return;
+    }
+
     if (actionTarget.dataset.action === "set-break") {
       updateEntry(dateKey, "breakMinutes", actionTarget.dataset.minutes);
       saveState();
@@ -619,7 +641,7 @@
       renderSummary();
       renderPrint();
       input.focus();
-      showToast(`${field === "start" ? "出勤" : "退勤"}に現在時刻を入力しました`);
+      showToast(`${field === "start" ? "�o��" : "�ދ�"}�Ɍ��ݎ�������͂��܂���`);
     }
   }
 
@@ -644,7 +666,7 @@
     renderSummary();
     renderPrint();
     renderSettings();
-    showToast("設定を保存しました");
+    showToast("�ݒ��ۑ����܂���");
   }
 
   function csvCell(value) {
@@ -666,14 +688,14 @@
   function exportCsv() {
     const summary = calculateMonth();
     const rows = [
-      ["勤怠ノート", formatMonthTitle(state.currentMonth)],
-      ["出勤日数", `${summary.workdays}日`],
-      ["総勤務時間", formatDuration(summary.totalMinutes)],
-      ["給与", formatCurrency(summary.salary)],
-      ["交通費", formatCurrency(summary.transport)],
-      ["支給合計", formatCurrency(summary.total)],
+      ["�ΑӃm�[�g", formatMonthTitle(state.currentMonth)],
+      ["�o�Γ���", `${summary.workdays}��`],
+      ["���Ζ�����", formatDuration(summary.totalMinutes)],
+      ["���^", formatCurrency(summary.salary)],
+      ["��ʔ�", formatCurrency(summary.transport)],
+      ["�x�����v", formatCurrency(summary.total)],
       [],
-      ["日付", "曜日", "出勤時刻", "退勤時刻", "休憩（分）", "実働", "交通費"],
+      ["���t", "�j��", "�o�Ύ���", "�ދΎ���", "�x�e�i���j", "����", "��ʔ�"],
     ];
 
     for (let day = 1; day <= getDaysInMonth(state.currentMonth); day += 1) {
@@ -683,23 +705,23 @@
       const result = calculateEntry(entry);
       rows.push([
         `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}`,
-        `${WEEKDAYS[date.getDay()]}曜日`,
+        `${WEEKDAYS[date.getDay()]}�j��`,
         entry.start,
         entry.end,
         entry.breakMinutes,
         result ? formatDuration(result.actualMinutes) : "",
-        result ? (entry.transport === true ? "あり" : "なし") : "",
+        result ? (entry.transport === true ? "����" : "�Ȃ�") : "",
       ]);
     }
 
     const csv = `\ufeff${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
-    downloadBlob(csv, `勤怠ノート-${state.currentMonth}.csv`, "text/csv;charset=utf-8");
-    showToast("CSVを出力しました");
+    downloadBlob(csv, `�ΑӃm�[�g-${state.currentMonth}.csv`, "text/csv;charset=utf-8");
+    showToast("CSV���o�͂��܂���");
   }
 
   function buildBackup() {
     return {
-      app: "勤怠ノート",
+      app: "�ΑӃm�[�g",
       version: APP_VERSION,
       exportedAt: new Date().toISOString(),
       currentMonth: state.currentMonth,
@@ -712,9 +734,9 @@
   function exportBackup() {
     const backup = JSON.stringify(buildBackup(), null, 2);
     const date = new Date();
-    const filename = `勤怠ノート-backup-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}.json`;
+    const filename = `�ΑӃm�[�g-backup-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}.json`;
     downloadBlob(backup, filename, "application/json;charset=utf-8");
-    showToast("バックアップを書き出しました");
+    showToast("�o�b�N�A�b�v�������o���܂���");
   }
 
   async function importBackup(file) {
@@ -725,16 +747,16 @@
       if (!parsed || typeof parsed !== "object" || !parsed.months || typeof parsed.months !== "object") {
         throw new Error("invalid backup");
       }
-      const shouldReplace = window.confirm("現在のデータをバックアップの内容に置き換えます。続けますか？");
+      const shouldReplace = window.confirm("���݂̃f�[�^���o�b�N�A�b�v�̓��e�ɒu�������܂��B�����܂����H");
       if (!shouldReplace) return;
       state = normalizeState(parsed);
       getMonthRecord();
       selectedDate = getInitialSelectedDate(state.currentMonth);
       saveState();
       renderAll();
-      showToast("バックアップを読み込みました");
+      showToast("�o�b�N�A�b�v��ǂݍ��݂܂���");
     } catch (error) {
-      showToast("バックアップを読み込めませんでした");
+      showToast("�o�b�N�A�b�v��ǂݍ��߂܂���ł���");
     } finally {
       els.backupFileInput.value = "";
     }
@@ -753,8 +775,8 @@
     try {
       void Promise.resolve(context.registerTool({
         name: "get_month_attendance_summary",
-        title: "月の勤怠集計を確認",
-        description: "指定した月の出勤日数・総勤務時間・給与・交通費・支給合計を確認します。",
+        title: "���̋ΑӏW�v���m�F",
+        description: "�w�肵�����̏o�Γ����E���Ζ����ԁE���^�E��ʔ�E�x�����v���m�F���܂��B",
         inputSchema: {
           type: "object",
           properties: { month: { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" } },
@@ -779,8 +801,8 @@
 
       void Promise.resolve(context.registerTool({
         name: "update_attendance_entry",
-        title: "勤怠を記録",
-        description: "指定した月日の出勤・退勤・休憩・交通費を記録し、画面と端末内保存を更新します。",
+        title: "�Αӂ��L�^",
+        description: "�w�肵�������̏o�΁E�ދ΁E�x�e�E��ʔ���L�^���A��ʂƒ[�����ۑ����X�V���܂��B",
         inputSchema: {
           type: "object",
           properties: {
@@ -881,7 +903,7 @@
     getMonthRecord();
     selectedDate = getInitialSelectedDate(state.currentMonth);
     renderAll();
-    setSaveStatus("保存済み");
+    setSaveStatus("�ۑ��ς�");
     registerWebMcp();
   }
 
